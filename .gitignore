@@ -1,0 +1,5 @@
+__pycache__/
+*.zip
+*.db
+*.egg-info/
+build/

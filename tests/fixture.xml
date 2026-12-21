@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-made: invented vehicles in the real ESStatistikListeModtag structure (see SCHEMA.md).
+     Every value containing MARKER sits in an element that must never reach the index. -->
+<ns:ESStatistikListeModtag_I xmlns:ns="http://skat.dk/dmr/2007/05/31/">
+  <ns:StatistikSamling>
+    <!-- 1: ordinary registered car with owner, user, leasing, address, CPR/CVR and insurance elements -->
+    <ns:Statistik>
+      <ns:KoeretoejIdent>9000000000000001</ns:KoeretoejIdent>
+      <ns:KoeretoejArtNummer>1</ns:KoeretoejArtNummer>
+      <ns:KoeretoejArtNavn>Personbil</ns:KoeretoejArtNavn>
+      <ns:KoeretoejAnvendelseStruktur>
+        <ns:KoeretoejAnvendelseNummer>1</ns:KoeretoejAnvendelseNummer>
+        <ns:KoeretoejAnvendelseNavn>Privat personkørsel</ns:KoeretoejAnvendelseNavn>
+      </ns:KoeretoejAnvendelseStruktur>
+      <ns:RegistreringNummerNummer>AB12345</ns:RegistreringNummerNummer>
+      <ns:KoeretoejOplysningGrundStruktur>
+        <ns:KoeretoejOplysningStatus>Registreret</ns:KoeretoejOplysningStatus>
+        <ns:KoeretoejOplysningFoersteRegistreringDato>2019-03-14+01:00</ns:KoeretoejOplysningFoersteRegistreringDato>
+        <ns:KoeretoejOplysningStelNummer>MARKER_VIN</ns:KoeretoejOplysningStelNummer>
+        <ns:KoeretoejOplysningKommentar>MARKER_COMMENT</ns:KoeretoejOplysningKommentar>
+        <ns:KoeretoejBetegnelseStruktur>
+          <ns:KoeretoejMaerkeTypeNummer>10001</ns:KoeretoejMaerkeTypeNummer>
+          <ns:KoeretoejMaerkeTypeNavn>VW</ns:KoeretoejMaerkeTypeNavn>
+          <ns:Model><ns:KoeretoejModelTypeNummer>1</ns:KoeretoejModelTypeNummer><ns:KoeretoejModelTypeNavn>GOLF</ns:KoeretoejModelTypeNavn></ns:Model>
+          <ns:Variant><ns:KoeretoejVariantTypeNummer>1</ns:KoeretoejVariantTypeNummer><ns:KoeretoejVariantTypeNavn>1.5 TSI</ns:KoeretoejVariantTypeNavn></ns:Variant>
+          <ns:Type><ns:KoeretoejTypeTypeNummer>1</ns:KoeretoejTypeTypeNummer><ns:KoeretoejTypeTypeNavn>MARKER_TYPE</ns:KoeretoejTypeTypeNavn></ns:Type>
+        </ns:KoeretoejBetegnelseStruktur>
+        <ns:KoeretoejFarveStruktur><ns:FarveTypeStruktur><ns:FarveTypeNummer>3</ns:FarveTypeNummer><ns:FarveTypeNavn>Blå</ns:FarveTypeNavn></ns:FarveTypeStruktur></ns:KoeretoejFarveStruktur>
+        <ns:KoeretoejMotorStruktur>
+          <ns:KoeretoejMotorKilometerstand>12345</ns:KoeretoejMotorKilometerstand>
+          <ns:KoeretoejDrivmiddelSamlingStruktur><ns:KoeretoejDrivmiddelSamling><ns:DrivmiddelStruktur>
+            <ns:DrivkraftTypeStruktur><ns:DrivkraftTypeNummer>1</ns:DrivkraftTypeNummer><ns:DrivkraftTypeNavn>Benzin</ns:DrivkraftTypeNavn></ns:DrivkraftTypeStruktur>
+            <ns:KoeretoejMotorDrivmiddelPrimaer>true</ns:KoeretoejMotorDrivmiddelPrimaer>
+          </ns:DrivmiddelStruktur></ns:KoeretoejDrivmiddelSamling></ns:KoeretoejDrivmiddelSamlingStruktur>
+        </ns:KoeretoejMotorStruktur>
+      </ns:KoeretoejOplysningGrundStruktur>
+      <ns:KoeretoejRegistreringStatus>Registreret</ns:KoeretoejRegistreringStatus>
+      <ns:KoeretoejRegistreringStatusDato>2019-03-14T10:00:00.000+01:00</ns:KoeretoejRegistreringStatusDato>
+      <ns:SynResultatStruktur>
+        <ns:SynResultatSynsResultat>Godkendt</ns:SynResultatSynsResultat>
+        <ns:SynResultatSynsDato>2025-03-02+01:00</ns:SynResultatSynsDato>
+      </ns:SynResultatStruktur>
+      <!-- owner data after the public facts: an owner element read into any column would win and show up -->
+      <ns:EjerStruktur>
+        <ns:PersonNavn>MARKER_OWNER_NAME Jensen</ns:PersonNavn>
+        <ns:PersonCPRNummer>MARKER_CPR</ns:PersonCPRNummer>
+        <ns:AdresseStruktur>
+          <ns:VejNavn>MARKER_ADDRESS Vestergade 1</ns:VejNavn>
+          <ns:PostNummer>MARKER_POSTCODE</ns:PostNummer>
+        </ns:AdresseStruktur>
+        <!-- an allow-listed name nested under an owner element must still be skipped -->
+        <ns:KoeretoejArtNavn>MARKER_NESTED_KIND</ns:KoeretoejArtNavn>
+      </ns:EjerStruktur>
+      <ns:BrugerStruktur>
+        <ns:VirksomhedCVRNummer>MARKER_CVR</ns:VirksomhedCVRNummer>
+        <ns:VirksomhedNavn>MARKER_USER_COMPANY ApS</ns:VirksomhedNavn>
+      </ns:BrugerStruktur>
+      <ns:LeasingGyldigFra>2019-02-15+01:00</ns:LeasingGyldigFra>
+      <ns:LeasingSelskabNavn>MARKER_LEASING Finans A/S</ns:LeasingSelskabNavn>
+      <ns:ForsikringStruktur>
+        <ns:ForsikringSelskabNavn>MARKER_INSURANCE Forsikring</ns:ForsikringSelskabNavn>
+        <ns:ForsikringPoliceNummer>MARKER_POLICY</ns:ForsikringPoliceNummer>
+      </ns:ForsikringStruktur>
+    </ns:Statistik>
+    <!-- 2: personal plate with Danish letters; hybrid where the primary fuel is listed second -->
+    <ns:Statistik>
+      <ns:KoeretoejIdent>9000000000000002</ns:KoeretoejIdent>
+      <ns:KoeretoejArtNavn>Personbil</ns:KoeretoejArtNavn>
+      <ns:RegistreringNummerNummer>ÆØÅ0001</ns:RegistreringNummerNummer>
+      <ns:KoeretoejOplysningGrundStruktur>
+        <ns:KoeretoejOplysningFoersteRegistreringDato>2021-06-01+02:00</ns:KoeretoejOplysningFoersteRegistreringDato>
+        <ns:KoeretoejBetegnelseStruktur>
+          <ns:KoeretoejMaerkeTypeNavn>ŠKODA</ns:KoeretoejMaerkeTypeNavn>
+          <ns:Model><ns:KoeretoejModelTypeNavn>OCTAVIA</ns:KoeretoejModelTypeNavn></ns:Model>
+          <ns:Variant><ns:KoeretoejVariantTypeNavn>1,4 TSI iV</ns:KoeretoejVariantTypeNavn></ns:Variant>
+        </ns:KoeretoejBetegnelseStruktur>
+        <ns:KoeretoejFarveStruktur><ns:FarveTypeStruktur><ns:FarveTypeNavn>Grøn</ns:FarveTypeNavn></ns:FarveTypeStruktur></ns:KoeretoejFarveStruktur>
+        <ns:KoeretoejMotorStruktur><ns:KoeretoejDrivmiddelSamlingStruktur><ns:KoeretoejDrivmiddelSamling>
+          <ns:DrivmiddelStruktur>
+            <ns:DrivkraftTypeStruktur><ns:DrivkraftTypeNavn>El</ns:DrivkraftTypeNavn></ns:DrivkraftTypeStruktur>
+            <ns:KoeretoejMotorDrivmiddelPrimaer>false</ns:KoeretoejMotorDrivmiddelPrimaer>
+          </ns:DrivmiddelStruktur>
+          <ns:DrivmiddelStruktur>
+            <ns:DrivkraftTypeStruktur><ns:DrivkraftTypeNavn>Benzin</ns:DrivkraftTypeNavn></ns:DrivkraftTypeStruktur>
+            <ns:KoeretoejMotorDrivmiddelPrimaer>true</ns:KoeretoejMotorDrivmiddelPrimaer>
+          </ns:DrivmiddelStruktur>
+        </ns:KoeretoejDrivmiddelSamling></ns:KoeretoejDrivmiddelSamlingStruktur></ns:KoeretoejMotorStruktur>
+      </ns:KoeretoejOplysningGrundStruktur>
+      <ns:KoeretoejRegistreringStatus>Registreret</ns:KoeretoejRegistreringStatus>
+      <ns:KoeretoejRegistreringStatusDato>2021-06-01T09:00:00.000+02:00</ns:KoeretoejRegistreringStatusDato>
+    </ns:Statistik>
+    <!-- 3: plate written with lowercase, a space and a dash; empty colour; no inspection -->
+    <ns:Statistik>
+      <ns:KoeretoejIdent>9000000000000003</ns:KoeretoejIdent>
+      <ns:KoeretoejArtNavn>Påhængsvogn</ns:KoeretoejArtNavn>
+      <ns:RegistreringNummerNummer>ab 98-765</ns:RegistreringNummerNummer>
+      <ns:KoeretoejOplysningGrundStruktur>
+        <ns:KoeretoejOplysningFoersteRegistreringDato>2010-05-20+02:00</ns:KoeretoejOplysningFoersteRegistreringDato>
+        <ns:KoeretoejBetegnelseStruktur><ns:KoeretoejMaerkeTypeNavn>BRENDERUP</ns:KoeretoejMaerkeTypeNavn></ns:KoeretoejBetegnelseStruktur>
+        <ns:KoeretoejFarveStruktur><ns:FarveTypeStruktur><ns:FarveTypeNavn></ns:FarveTypeNavn></ns:FarveTypeStruktur></ns:KoeretoejFarveStruktur>
+        <!-- pre-2012 CRM artefact: a trailer with a bogus "Benzin" and no engine -->
+        <ns:KoeretoejMotorStruktur><ns:KoeretoejDrivmiddelSamlingStruktur><ns:KoeretoejDrivmiddelSamling><ns:DrivmiddelStruktur>
+          <ns:DrivkraftTypeStruktur><ns:DrivkraftTypeNavn>Benzin</ns:DrivkraftTypeNavn></ns:DrivkraftTypeStruktur>
+        </ns:DrivmiddelStruktur></ns:KoeretoejDrivmiddelSamling></ns:KoeretoejDrivmiddelSamlingStruktur></ns:KoeretoejMotorStruktur>
+      </ns:KoeretoejOplysningGrundStruktur>
+      <ns:KoeretoejRegistreringStatus>Registreret</ns:KoeretoejRegistreringStatus>
+      <ns:KoeretoejRegistreringStatusDato>2010-05-20T09:00:00.000+02:00</ns:KoeretoejRegistreringStatusDato>
+    </ns:Statistik>
+    <!-- 4-6: plate CD11111 three times: an old deregistered car whose plate expired (dropped),
+         and the same current car twice with different status dates (the newest wins) -->
+    <ns:Statistik>
+      <ns:KoeretoejIdent>9000000000000004</ns:KoeretoejIdent>
+      <ns:KoeretoejArtNavn>Personbil</ns:KoeretoejArtNavn>
+      <ns:RegistreringNummerNummer>CD11111</ns:RegistreringNummerNummer>
+      <ns:RegistreringNummerUdloebDato>2005-01-01+01:00</ns:RegistreringNummerUdloebDato>
+      <ns:KoeretoejOplysningGrundStruktur>
+        <ns:KoeretoejBetegnelseStruktur><ns:KoeretoejMaerkeTypeNavn>MARKER_OLD_CAR</ns:KoeretoejMaerkeTypeNavn></ns:KoeretoejBetegnelseStruktur>
+      </ns:KoeretoejOplysningGrundStruktur>
+      <ns:KoeretoejRegistreringStatus>Afmeldt</ns:KoeretoejRegistreringStatus>
+      <ns:KoeretoejRegistreringStatusDato>2026-01-01T09:00:00.000+01:00</ns:KoeretoejRegistreringStatusDato>
+    </ns:Statistik>
+    <ns:Statistik>
+      <ns:KoeretoejIdent>9000000000000005</ns:KoeretoejIdent>
+      <ns:KoeretoejArtNavn>Personbil</ns:KoeretoejArtNavn>
+      <ns:RegistreringNummerNummer>CD11111</ns:RegistreringNummerNummer>
+      <ns:KoeretoejOplysningGrundStruktur>
+        <ns:KoeretoejBetegnelseStruktur><ns:KoeretoejMaerkeTypeNavn>TOYOTA</ns:KoeretoejMaerkeTypeNavn><ns:Model><ns:KoeretoejModelTypeNavn>MARKER_STALE_MODEL</ns:KoeretoejModelTypeNavn></ns:Model></ns:KoeretoejBetegnelseStruktur>
+      </ns:KoeretoejOplysningGrundStruktur>
+      <ns:KoeretoejRegistreringStatus>Registreret</ns:KoeretoejRegistreringStatus>
+      <ns:KoeretoejRegistreringStatusDato>2022-03-21T09:00:00.000+01:00</ns:KoeretoejRegistreringStatusDato>
+    </ns:Statistik>
+    <ns:Statistik>
+      <ns:KoeretoejIdent>9000000000000005</ns:KoeretoejIdent>
+      <ns:KoeretoejArtNavn>Personbil</ns:KoeretoejArtNavn>
+      <ns:RegistreringNummerNummer>CD11111</ns:RegistreringNummerNummer>
+      <ns:KoeretoejOplysningGrundStruktur>
+        <ns:KoeretoejOplysningFoersteRegistreringDato>2019-02-15+01:00</ns:KoeretoejOplysningFoersteRegistreringDato>
+        <ns:KoeretoejBetegnelseStruktur><ns:KoeretoejMaerkeTypeNavn>TOYOTA</ns:KoeretoejMaerkeTypeNavn><ns:Model><ns:KoeretoejModelTypeNavn>YARIS</ns:KoeretoejModelTypeNavn></ns:Model></ns:KoeretoejBetegnelseStruktur>
+      </ns:KoeretoejOplysningGrundStruktur>
+      <ns:KoeretoejRegistreringStatus>Registreret</ns:KoeretoejRegistreringStatus>
+      <ns:KoeretoejRegistreringStatusDato>2024-08-01T09:00:00.000+02:00</ns:KoeretoejRegistreringStatusDato>
+    </ns:Statistik>
+    <!-- 7-8: plate EF22222: a newer non-registered record loses to the registered one -->
+    <ns:Statistik>
+      <ns:KoeretoejIdent>9000000000000007</ns:KoeretoejIdent>
+      <ns:KoeretoejArtNavn>Varebil</ns:KoeretoejArtNavn>
+      <ns:RegistreringNummerNummer>EF22222</ns:RegistreringNummerNummer>
+      <ns:KoeretoejOplysningGrundStruktur>
+        <ns:KoeretoejBetegnelseStruktur><ns:KoeretoejMaerkeTypeNavn>FORD</ns:KoeretoejMaerkeTypeNavn></ns:KoeretoejBetegnelseStruktur>
+      </ns:KoeretoejOplysningGrundStruktur>
+      <ns:KoeretoejRegistreringStatus>Registreret</ns:KoeretoejRegistreringStatus>
+      <ns:KoeretoejRegistreringStatusDato>2020-01-01T09:00:00.000+01:00</ns:KoeretoejRegistreringStatusDato>
+    </ns:Statistik>
+    <ns:Statistik>
+      <ns:KoeretoejIdent>9000000000000008</ns:KoeretoejIdent>
+      <ns:KoeretoejArtNavn>Varebil</ns:KoeretoejArtNavn>
+      <ns:RegistreringNummerNummer>EF22222</ns:RegistreringNummerNummer>
+      <ns:KoeretoejOplysningGrundStruktur>
+        <ns:KoeretoejBetegnelseStruktur><ns:KoeretoejMaerkeTypeNavn>MARKER_UNFINISHED</ns:KoeretoejMaerkeTypeNavn></ns:KoeretoejBetegnelseStruktur>
+      </ns:KoeretoejOplysningGrundStruktur>
+      <ns:KoeretoejRegistreringStatus>UnderUdarbejdelse</ns:KoeretoejRegistreringStatus>
+      <ns:KoeretoejRegistreringStatusDato>2025-01-01T09:00:00.000+01:00</ns:KoeretoejRegistreringStatusDato>
+    </ns:Statistik>
+    <!-- 9: no plate at all; 10: plate that is not a valid plate (8 chars) -->
+    <ns:Statistik>
+      <ns:KoeretoejIdent>9000000000000009</ns:KoeretoejIdent>
+      <ns:KoeretoejArtNavn>MARKER_NO_PLATE</ns:KoeretoejArtNavn>
+      <ns:KoeretoejRegistreringStatus>Afmeldt</ns:KoeretoejRegistreringStatus>
+    </ns:Statistik>
+    <ns:Statistik>
+      <ns:KoeretoejIdent>9000000000000010</ns:KoeretoejIdent>
+      <ns:KoeretoejArtNavn>MARKER_BAD_PLATE</ns:KoeretoejArtNavn>
+      <ns:RegistreringNummerNummer>TOOLONG99</ns:RegistreringNummerNummer>
+      <ns:KoeretoejRegistreringStatus>Registreret</ns:KoeretoejRegistreringStatus>
+    </ns:Statistik>
+    <!-- 11: punctuation-only placeholders the register uses for "unknown": stored as NULL;
+         12: real values with punctuation plus letters/digits and colour "Ukendt": kept verbatim -->
+    <ns:Statistik>
+      <ns:KoeretoejArtNavn>Påhængsvogn</ns:KoeretoejArtNavn>
+      <ns:RegistreringNummerNummer>GH33333</ns:RegistreringNummerNummer>
+      <ns:KoeretoejOplysningGrundStruktur>
+        <ns:KoeretoejBetegnelseStruktur>
+          <ns:KoeretoejMaerkeTypeNavn>-</ns:KoeretoejMaerkeTypeNavn>
+          <ns:Model><ns:KoeretoejModelTypeNavn>---</ns:KoeretoejModelTypeNavn></ns:Model>
+          <ns:Variant><ns:KoeretoejVariantTypeNavn>...</ns:KoeretoejVariantTypeNavn></ns:Variant>
+        </ns:KoeretoejBetegnelseStruktur>
+        <ns:KoeretoejFarveStruktur><ns:FarveTypeStruktur><ns:FarveTypeNavn>Ukendt</ns:FarveTypeNavn></ns:FarveTypeStruktur></ns:KoeretoejFarveStruktur>
+      </ns:KoeretoejOplysningGrundStruktur>
+      <ns:KoeretoejRegistreringStatus>Registreret</ns:KoeretoejRegistreringStatus>
+    </ns:Statistik>
+    <ns:Statistik>
+      <ns:KoeretoejArtNavn>Påhængsvogn</ns:KoeretoejArtNavn>
+      <ns:RegistreringNummerNummer>GH44444</ns:RegistreringNummerNummer>
+      <ns:KoeretoejOplysningGrundStruktur>
+        <ns:KoeretoejBetegnelseStruktur>
+          <ns:KoeretoejMaerkeTypeNavn>MERCEDES-BENZ</ns:KoeretoejMaerkeTypeNavn>
+          <ns:Model><ns:KoeretoejModelTypeNavn>ID.4</ns:KoeretoejModelTypeNavn></ns:Model>
+          <ns:Variant><ns:KoeretoejVariantTypeNavn>1.5VVT-iE</ns:KoeretoejVariantTypeNavn></ns:Variant>
+        </ns:KoeretoejBetegnelseStruktur>
+        <ns:KoeretoejFarveStruktur><ns:FarveTypeStruktur><ns:FarveTypeNavn>Ukendt</ns:FarveTypeNavn></ns:FarveTypeStruktur></ns:KoeretoejFarveStruktur>
+      </ns:KoeretoejOplysningGrundStruktur>
+      <ns:KoeretoejRegistreringStatus>Registreret</ns:KoeretoejRegistreringStatus>
+    </ns:Statistik>
+    <!-- 13: plug-in hybrid: one Benzin fuel plus an electric consumption (Wh/km) → "Benzin / El (plug-in)";
+         14: pure electric car with the same element stays "El" -->
+    <ns:Statistik>
+      <ns:KoeretoejArtNavn>Personbil</ns:KoeretoejArtNavn>
+      <ns:RegistreringNummerNummer>IJ55555</ns:RegistreringNummerNummer>
+      <ns:KoeretoejOplysningGrundStruktur>
+        <ns:KoeretoejMotorStruktur>
+          <ns:KoeretoejDrivmiddelSamlingStruktur><ns:KoeretoejDrivmiddelSamling><ns:DrivmiddelStruktur>
+            <ns:DrivkraftTypeStruktur><ns:DrivkraftTypeNavn>Benzin</ns:DrivkraftTypeNavn></ns:DrivkraftTypeStruktur>
+            <ns:KoeretoejMotorDrivmiddelPrimaer>true</ns:KoeretoejMotorDrivmiddelPrimaer>
+            <ns:KoeretoejElforbrugStruktur><ns:KoeretoejMotorElektriskForbrug>156</ns:KoeretoejMotorElektriskForbrug></ns:KoeretoejElforbrugStruktur>
+          </ns:DrivmiddelStruktur></ns:KoeretoejDrivmiddelSamling></ns:KoeretoejDrivmiddelSamlingStruktur>
+        </ns:KoeretoejMotorStruktur>
+      </ns:KoeretoejOplysningGrundStruktur>
+      <ns:KoeretoejRegistreringStatus>Registreret</ns:KoeretoejRegistreringStatus>
+    </ns:Statistik>
+    <ns:Statistik>
+      <ns:KoeretoejArtNavn>Personbil</ns:KoeretoejArtNavn>
+      <ns:RegistreringNummerNummer>IJ66666</ns:RegistreringNummerNummer>
+      <ns:KoeretoejOplysningGrundStruktur>
+        <ns:KoeretoejMotorStruktur>
+          <ns:KoeretoejDrivmiddelSamlingStruktur><ns:KoeretoejDrivmiddelSamling><ns:DrivmiddelStruktur>
+            <ns:DrivkraftTypeStruktur><ns:DrivkraftTypeNavn>El</ns:DrivkraftTypeNavn></ns:DrivkraftTypeStruktur>
+            <ns:KoeretoejMotorDrivmiddelPrimaer>true</ns:KoeretoejMotorDrivmiddelPrimaer>
+            <ns:KoeretoejElforbrugStruktur><ns:KoeretoejMotorElektriskForbrug>162</ns:KoeretoejMotorElektriskForbrug></ns:KoeretoejElforbrugStruktur>
+          </ns:DrivmiddelStruktur></ns:KoeretoejDrivmiddelSamling></ns:KoeretoejDrivmiddelSamlingStruktur>
+        </ns:KoeretoejMotorStruktur>
+      </ns:KoeretoejOplysningGrundStruktur>
+      <ns:KoeretoejRegistreringStatus>Registreret</ns:KoeretoejRegistreringStatus>
+    </ns:Statistik>
+  </ns:StatistikSamling>
+</ns:ESStatistikListeModtag_I>

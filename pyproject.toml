@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dmr-export-reader"
+version = "0.1.0"
+description = "Read the Danish Motor Register's weekly statistics export as public vehicle records"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+
+[tool.setuptools]
+packages = ["dmr_export_reader"]
