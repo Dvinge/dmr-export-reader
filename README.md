@@ -1,25 +1,46 @@
+<img src="assets/banner.png" alt="The Danish vehicle register, as clean data">
+
 # dmr-export-reader
 
-The Danish vehicle register as clean data.
-
-Every week Motorstyrelsen publishes a statistics export of the Danish Motor Register (DMR, *Motorregistret*): one
-zip of about 7 GB holding some 130 GB of XML, one record per vehicle and plate period. This package streams that
-file straight out of the zip and turns it into plain records: plate, make, model, variant, kind, colour, fuel,
-first registration, status and last inspection. Optionally it writes a SQLite file with one row per current plate.
-
-- Python 3.12, standard library only.
-- Constant memory: the zip is never unpacked to disk.
-- Public technical facts only. The parser reads an allow-list of elements and skips everything else, so owner,
-  user, leasing, address, CPR/CVR and insurance data is never read (see [SCHEMA.md](SCHEMA.md)).
-- Bounds against a broken or truncated download: over-long fields, too many records and runaway XML are refused.
-
-## Use
+Every week Motorstyrelsen publishes the Danish Motor Register (DMR, *Motorregistret*) as one zip file of about 7 GB.
+Inside are some 130 GB of XML. This package streams it straight out of the zip and gives you plain records.
 
 ```sh
 pip install git+https://github.com/Dvinge/dmr-export-reader
 python3 -m dmr_export_reader ESStatistikListeModtag-20261220-194330.zip | head -3          # JSON lines
 python3 -m dmr_export_reader ESStatistikListeModtag-20261220-194330.zip --sqlite dmr.db   # one row per plate
 ```
+
+- Python 3.12, standard library only.
+- Constant memory. The zip is never unpacked to disk.
+- Technical facts only. The parser reads an allow-list of elements, so owner, user, leasing, address, CPR/CVR and
+  insurance data is never read (see [SCHEMA.md](SCHEMA.md)).
+- Broken or cut-off downloads are refused: over-long fields, too many records and runaway XML.
+
+## What you get
+
+| Field | Example |
+|---|---|
+| `plate` | ZZ99999 |
+| `make`, `model`, `variant` | VOLKSWAGEN, GOLF, 1.5 TSI 150 DSG7 |
+| `kind` | Personbil |
+| `colour`, `fuel` | Blå, Benzin |
+| `first_registered` | 2019-03-14 |
+| `status` | Registreret |
+| `last_inspection` | 2025-03-02 |
+
+The example is invented. JSON lines also carry `status_date`, the raw date behind the choice between duplicates.
+
+Register values stay as the register writes them, in Danish (`Personbil`, `Registreret`, `Blå`). The
+register's placeholders for "unknown" (`-`, `---`, `.`) become `null`. Trailers lose a bogus fuel that records from
+before 2012 carry, and plug-in hybrids are labelled `Benzin / El (plug-in)`. Plates are normalised to upper case
+without spaces or dashes, 1–7 of `A–Z Æ Ø Å 0–9`. Details in [SCHEMA.md](SCHEMA.md).
+
+## From records to plates
+
+<img src="assets/records.png" alt="Export of 29 November 2026: 14,193,955 records, 12,934,345 with a plate, 5,637,832 with a valid plate, 5,142,628 rows.">
+
+## Use it from Python
 
 ```python
 from itertools import islice
@@ -40,10 +61,14 @@ vehicle beats any other status, then the newest status date wins. The SQLite fil
 exits non-zero; JSON lines written so far are then incomplete, and `--sqlite` leaves the output file untouched. A full export takes
 about 30 minutes on one core.
 
-Register values stay as the register writes them, in Danish (`Personbil`, `Registreret`, `Blå`). The
-register's placeholders for "unknown" (`-`, `---`, `.`) become `null`. Trailers lose a bogus fuel that records from
-before 2012 carry, and plug-in hybrids are labelled `Benzin / El (plug-in)`. Plates are normalised to upper case
-without spaces or dashes, 1–7 of `A–Z Æ Ø Å 0–9`. Details in [SCHEMA.md](SCHEMA.md).
+## Just need one plate?
+
+Use the free [Hummerplade API](https://hummerplade.dk/api) instead. No key, no account.
+Put your plate in place of `ZZ99999`, which is made up and answers `404`.
+
+```sh
+curl https://api.hummerplade.dk/v1/vehicles/ZZ99999
+```
 
 ## Getting the export
 
