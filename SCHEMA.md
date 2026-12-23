@@ -24,7 +24,7 @@ Paths are below `<Statistik>`; `G/` = `KoeretoejOplysningGrundStruktur/`,
 
 | Column | Element path | Example | Note |
 |---|---|---|---|
-| `plate` | `RegistreringNummerNummer` | `AB12345` | upper case, spaces and `-` removed |
+| `plate` | `RegistreringNummerNummer` | `ZZ99999` | upper case, spaces and `-` removed |
 | (filter) | `RegistreringNummerUdloebDato` | `2004-06-03+02:00` | plate expired before the export date → record dropped |
 | `kind` | `KoeretoejArtNavn` | `Personbil` | |
 | `status` | `KoeretoejRegistreringStatus` | `Registreret`, `Afmeldt`, `UnderUdarbejdelse` | |
