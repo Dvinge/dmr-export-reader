@@ -11,12 +11,13 @@ import sqlite3
 import xml.parsers.expat
 import zipfile
 
-__all__ = ["ALLOW", "FIELDS", "read", "parse", "write_sqlite", "normalise_plate", "clean_text", "clean_fuel",
-           "has_positive_number", "export_date_from_name"]
+__all__ = ["ALLOW", "FIELDS", "STATS", "read", "parse", "write_sqlite", "normalise_plate", "clean_text", "clean_fuel",
+           "clean_number", "has_positive_number", "export_date_from_name"]
 
 G = "KoeretoejOplysningGrundStruktur/"
 B = G + "KoeretoejBetegnelseStruktur/"
-FUEL = G + "KoeretoejMotorStruktur/KoeretoejDrivmiddelSamlingStruktur/KoeretoejDrivmiddelSamling/DrivmiddelStruktur/"
+M = G + "KoeretoejMotorStruktur/"
+FUEL = M + "KoeretoejDrivmiddelSamlingStruktur/KoeretoejDrivmiddelSamling/DrivmiddelStruktur/"
 # Element path below <Statistik> (namespace prefixes dropped) -> field. The allow-list: nothing else is read.
 ALLOW = {
     "RegistreringNummerNummer": "plate",
@@ -34,9 +35,24 @@ ALLOW = {
     # Only read as "> 0" to spot a plug-in hybrid; the number itself is never kept.
     FUEL + "KoeretoejElforbrugStruktur/KoeretoejMotorElektriskForbrug": "electric_consumption",
     "SynResultatStruktur/SynResultatSynsDato": "last_inspection",
+    G + "KoeretoejOplysningMaksimumHastighed": "top_speed_kmh",
+    M + "KoeretoejMotorStoersteEffekt": "power_kw",
+    M + "KoeretoejMotorSlagVolumen": "engine_cc",
+    M + "KoeretoejMotorCylinderAntal": "cylinders",
+    G + "KoeretoejOplysningKoereklarVaegtMinimum": "kerb_weight_kg",
+    G + "KoeretoejOplysningEgenVaegt": "own_weight_kg",
+    FUEL + "KoeretoejBraendstofStruktur/KoeretoejMotorKmPerLiter": "km_per_litre",
+    G + "KoeretoejOplysningAntalDoere": "doors",
+    G + "KoeretoejOplysningTilkoblingsvaegtMedBremser": "braked_towing_kg",
 }
 FIELDS = ("plate", "make", "model", "variant", "kind", "colour", "fuel", "first_registered", "status",
           "last_inspection")
+# Technical numbers -> the lowest and highest value that is kept. They cover every kind, from a moped to a crane; the
+# register writes 0 for "unknown", and has typing errors such as a car with 54 doors.
+STATS = {"top_speed_kmh": (1, 500), "power_kw": (0.1, 2000), "engine_cc": (20, 50_000), "cylinders": (1, 16),
+         "kerb_weight_kg": (20, 100_000), "own_weight_kg": (20, 100_000), "km_per_litre": (1, 250), "doors": (1, 10),
+         "braked_towing_kg": (1, 100_000)}
+ENGINE_STATS = frozenset({"power_kw", "engine_cc", "cylinders", "km_per_litre"})
 PLATE_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ0123456789")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 # Bounds against a broken or substituted export (plain FTP, no signature). The 2026-12-06 export: longest kept
@@ -73,6 +89,28 @@ def has_positive_number(value):
     except (AttributeError, ValueError):
         return False
     return math.isfinite(n) and n > 0
+
+
+def clean_number(value, low, high):
+    """"96,04" -> 96, "13.72" -> 13.7: at most one decimal. None for no number or one outside low..high."""
+    try:
+        n = round(float(value.strip().replace(",", ".")), 1)
+    except (AttributeError, ValueError):
+        return None
+    if not low <= n <= high:  # also NaN
+        return None
+    return int(n) if n == int(n) else n
+
+
+def clean_stats(record, kind, fuel):
+    """STATS from the raw values. Nothing about an engine for a vehicle without one, and no km/l for an electric
+    car: the register converts its consumption to an odd number (65.3 for a Tesla Model Y)."""
+    stats = {name: clean_number(record.get(name), *limits) for name, limits in STATS.items()}
+    if kind in NON_MOTORISED_KINDS:
+        stats.update(dict.fromkeys(ENGINE_STATS))
+    if fuel == "El":
+        stats["km_per_litre"] = None
+    return stats
 
 
 def clean_fuel(value, kind, electric_consumption=False):
@@ -156,6 +194,11 @@ def parse(stream):
             elif field == "fuel_primary":
                 if value == "true" and rec.get("fuels"):
                     rec["fuel"] = rec["fuels"][-1]
+                    rec["primary"] = len(rec["fuels"]) - 1
+            elif field == "km_per_litre":
+                # one per fuel entry; the entry's name comes before it
+                if value and rec.get("fuels"):
+                    rec.setdefault("consumption", {}).setdefault(len(rec["fuels"]) - 1, value)
             elif field == "electric_consumption":
                 # record-level: dual-norm blocks (NEDC-2 + WLTP) may carry it in only one of them
                 if has_positive_number(value):
@@ -185,8 +228,8 @@ def read(source, export_date=None):
     """Yield one record per <Statistik> element whose plate is valid and still on the vehicle at export_date.
 
     source: path or binary file object of the export zip. export_date: "YYYY-MM-DD", taken from the file name if
-    omitted. A record is a dict of FIELDS plus "status_date" (raw, used to pick between duplicates). A plate can
-    appear more than once (a vehicle listed twice, or the plate moved); write_sqlite keeps the best one. Raises
+    omitted. A record is a dict of FIELDS (text), STATS (numbers) and "status_date" (raw, used to pick between
+    duplicates). A plate can appear more than once (a vehicle listed twice, or the plate moved); write_sqlite keeps the best one. Raises
     ValueError at the end if more than MAX_CAPPED of the records hit a bound, so a writer can refuse the result."""
     if export_date is None and isinstance(source, (str, os.PathLike)):
         export_date = export_date_from_name(os.fspath(source))
@@ -210,12 +253,19 @@ def read(source, export_date=None):
                 expires = iso_date(r.get("plate_expires"))
                 if expires and expires < export_date:
                     continue  # the plate has left this vehicle
-                fuel = r.get("fuel") or next((f for f in r.get("fuels", ()) if f), None)
+                fuels = r.get("fuels", ())
+                fuel = r.get("fuel") or next((f for f in fuels if f), None)
+                # the consumption on the primary fuel, else another entry of the same fuel (NEDC-2 + WLTP)
+                by_entry = r.get("consumption", {})
+                r["km_per_litre"] = by_entry.get(r.get("primary")) or next(
+                    (n for i, n in by_entry.items() if fuels[i] == fuel), None)
+                fuel = clean_fuel(fuel, r.get("kind"), bool(r.get("electric_consumption")))
                 yield {"plate": plate, "make": clean_text(r.get("make")), "model": clean_text(r.get("model")),
                        "variant": clean_text(r.get("variant")), "kind": r.get("kind"), "colour": r.get("colour"),
-                       "fuel": clean_fuel(fuel, r.get("kind"), bool(r.get("electric_consumption"))),
+                       "fuel": fuel,
                        "first_registered": iso_date(r.get("first_registered")), "status": r.get("status"),
-                       "last_inspection": iso_date(r.get("last_inspection")), "status_date": r.get("status_date")}
+                       "last_inspection": iso_date(r.get("last_inspection")),
+                       **clean_stats(r, r.get("kind"), fuel), "status_date": r.get("status_date")}
     if capped > seen * MAX_CAPPED:
         raise ValueError(f"{capped:,} of {seen:,} records had an over-long field or too many fuels, refused")
 
@@ -223,8 +273,8 @@ def read(source, export_date=None):
 def write_sqlite(records, out_path, export_date):
     """Write records (from read(), filtered as you like) to a SQLite file with one row per plate, built beside
     out_path and moved over it only when complete. For a plate seen twice, a registered vehicle beats any other
-    status, then the newest status date wins. Tables: vehicles(FIELDS, plate primary key) and
-    meta(export_date, vehicles). Returns the number of vehicles."""
+    status, then the newest status date wins. Tables: vehicles(FIELDS and STATS, plate primary
+    key) and meta(export_date, vehicles). Returns the number of vehicles."""
     tmp = os.fspath(out_path) + ".tmp"
     for f in (tmp, tmp + "-journal"):
         if os.path.exists(f):
@@ -233,15 +283,17 @@ def write_sqlite(records, out_path, export_date):
     try:
         db.execute("PRAGMA journal_mode = OFF")
         db.execute("PRAGMA synchronous = OFF")
-        db.execute(f"CREATE TABLE vehicles (plate TEXT PRIMARY KEY, {', '.join(c + ' TEXT' for c in FIELDS[1:])},"
-                   " rank TEXT NOT NULL)")
-        upsert = (f"INSERT INTO vehicles VALUES ({', '.join('?' * (len(FIELDS) + 1))}) ON CONFLICT(plate) DO UPDATE"
-                  f" SET {', '.join(f'{c} = excluded.{c}' for c in FIELDS[1:])}, rank = excluded.rank"
+        columns = (*FIELDS, *STATS)
+        # NUMERIC keeps 12 an integer and 13.7 a decimal
+        types = [f"{c} TEXT" for c in FIELDS[1:]] + [f"{c} NUMERIC" for c in STATS]
+        db.execute(f"CREATE TABLE vehicles (plate TEXT PRIMARY KEY, {', '.join(types)}, rank TEXT NOT NULL)")
+        upsert = (f"INSERT INTO vehicles VALUES ({', '.join('?' * (len(columns) + 1))}) ON CONFLICT(plate) DO UPDATE"
+                  f" SET {', '.join(f'{c} = excluded.{c}' for c in columns[1:])}, rank = excluded.rank"
                   " WHERE excluded.rank > vehicles.rank")
         batch = []
         for r in records:
             rank = ("1" if r.get("status") == "Registreret" else "0") + (r.get("status_date") or "")
-            batch.append(tuple(r.get(c) for c in FIELDS) + (rank,))
+            batch.append(tuple(r.get(c) for c in columns) + (rank,))
             if len(batch) >= 10_000:
                 db.executemany(upsert, batch)
                 batch.clear()

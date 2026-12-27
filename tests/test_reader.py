@@ -77,6 +77,96 @@ class HasPositiveNumber(unittest.TestCase):
             self.assertFalse(importer.has_positive_number(v), repr(v))
 
 
+class CleanNumber(unittest.TestCase):
+    def test_cases(self):
+        for raw, want in (("96", 96), ("96.0", 96), ("96,04", 96), ("13.72", 13.7), (" 13,75 ", 13.8), ("1", 1),
+                          ("500", 500), ("0", None), ("0.0", None), ("-5", None), ("501", None), ("", None),
+                          (None, None), ("abc", None), ("NaN", None), ("inf", None), ("-inf", None), ("1e400", None)):
+            got = importer.clean_number(raw, 1, 500)
+            self.assertEqual((got, type(got)), (want, type(want)), repr(raw))
+
+
+def tag(name, value):
+    return "" if value is None else f"<{name}>{value}</{name}>"
+
+
+def stats_record(plate="ST12345", kind="Personbil", fuels=(("Benzin", "true", None),), speed=None, kw=None, cc=None,
+                 cylinders=None, kerb=None, own=None, doors=None, towing=None):
+    """A record as the register nests it; fuels: (name, primary, km per litre)."""
+    entries = "".join(
+        "<KoeretoejDrivmiddelSamling><DrivmiddelStruktur><DrivkraftTypeStruktur>" + tag("DrivkraftTypeNavn", name)
+        + "</DrivkraftTypeStruktur>" + tag("KoeretoejMotorDrivmiddelPrimaer", primary)
+        + "<KoeretoejBraendstofStruktur>" + tag("KoeretoejMotorKmPerLiter", kml)
+        + "</KoeretoejBraendstofStruktur></DrivmiddelStruktur></KoeretoejDrivmiddelSamling>"
+        for name, primary, kml in fuels)
+    return ("<Statistik>" + tag("KoeretoejArtNavn", kind) + tag("RegistreringNummerNummer", plate)
+            + "<KoeretoejOplysningGrundStruktur>" + tag("KoeretoejOplysningMaksimumHastighed", speed)
+            + tag("KoeretoejOplysningEgenVaegt", own) + tag("KoeretoejOplysningKoereklarVaegtMinimum", kerb)
+            + tag("KoeretoejOplysningTilkoblingsvaegtMedBremser", towing) + tag("KoeretoejOplysningAntalDoere", doors)
+            + "<KoeretoejMotorStruktur>" + tag("KoeretoejMotorCylinderAntal", cylinders)
+            + tag("KoeretoejMotorSlagVolumen", cc) + tag("KoeretoejMotorStoersteEffekt", kw)
+            + tag("KoeretoejMotorKilometerstand", 123456)
+            + f"<KoeretoejDrivmiddelSamlingStruktur>{entries}</KoeretoejDrivmiddelSamlingStruktur>"
+            + "</KoeretoejMotorStruktur></KoeretoejOplysningGrundStruktur></Statistik>")
+
+
+class Stats(unittest.TestCase):
+    """The technical numbers, from the XML to the SQLite row."""
+    NONE = dict.fromkeys(importer.STATS)
+
+    def stats(self, **values):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, out = os.path.join(tmp, "ESStatistikListeModtag-20261129.zip"), os.path.join(tmp, "v.db")
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("x.xml", "<S>" + stats_record(**values) + "</S>")
+            run(path, out)
+            with sqlite3.connect(out) as db:
+                db.row_factory = sqlite3.Row
+                row = dict(db.execute("SELECT * FROM vehicles").fetchone())
+        self.assertEqual(list(row), [*importer.FIELDS, *importer.STATS])
+        self.assertNotIn(123456, row.values())  # the odometer
+        return {k: row[k] for k in importer.STATS}
+
+    def test_petrol_car(self):
+        got = self.stats(speed="216", kw="96.00", cc="1498", cylinders="4", kerb="1340", own="1265", doors="5",
+                         towing="1500", fuels=(("Benzin", "true", "18.90"),))
+        self.assertEqual(got, {"top_speed_kmh": 216, "power_kw": 96, "engine_cc": 1498, "cylinders": 4,
+                               "kerb_weight_kg": 1340, "own_weight_kg": 1265, "km_per_litre": 18.9, "doors": 5,
+                               "braked_towing_kg": 1500})
+        self.assertEqual({k for k, v in got.items() if isinstance(v, float)}, {"km_per_litre"})
+
+    def test_electric_car_has_no_km_per_litre(self):
+        got = self.stats(speed="217", kw="220.5", cc="0", kerb="1997", doors="5", towing="1600",
+                         fuels=(("El", "true", "65.3"),))
+        self.assertEqual(got, self.NONE | {"top_speed_kmh": 217, "power_kw": 220.5, "kerb_weight_kg": 1997, "doors": 5,
+                                           "braked_towing_kg": 1600})
+
+    def test_old_car_with_only_own_weight(self):
+        """Own weight and kerb weight are two measures: one never fills in for the other."""
+        self.assertEqual(self.stats(own="730"), self.NONE | {"own_weight_kg": 730})
+        self.assertEqual(self.stats(kerb="730"), self.NONE | {"kerb_weight_kg": 730})
+
+    def test_zeros_are_missing(self):
+        self.assertEqual(self.stats(speed="0", kw="0.00", cc="0", cylinders="0", kerb="0", own="0", doors="0",
+                                    towing="0", fuels=(("Benzin", "true", "0.00"),)), self.NONE)
+
+    def test_impossible_values_are_dropped(self):
+        self.assertEqual(self.stats(speed="900", kw="99999", cc="999999", cylinders="49", kerb="999999", own="5",
+                                    doors="54", towing="999999", fuels=(("Benzin", "true", "999"),)), self.NONE)
+
+    def test_a_trailer_has_no_engine(self):
+        self.assertEqual(self.stats(kind="Påhængsvogn", kw="50", cc="1500", cylinders="4", own="300",
+                                    fuels=(("Benzin", "true", "12"),)), self.NONE | {"own_weight_kg": 300})
+
+    def test_km_per_litre_follows_the_fuel(self):
+        for fuels, want in (((("N-Gas", "false", "9"), ("Benzin", "true", "15")), 15),
+                            ((("Benzin", "true", "15"), ("N-Gas", "false", "9")), 15),
+                            ((("Benzin", "true", None), ("N-Gas", "false", "9")), None),
+                            ((("Benzin", "true", None), ("Benzin", "false", "14")), 14),
+                            ((("Diesel", None, "20"), ("El", None, "60")), 20)):
+            self.assertEqual(self.stats(fuels=fuels)["km_per_litre"], want, fuels)
+
+
 class ExportDate(unittest.TestCase):
     def test_from_filename(self):
         self.assertEqual(importer.export_date_from_name("/x/ESStatistikListeModtag-20261129-181215.zip"), "2026-11-29")
@@ -122,7 +212,7 @@ class ImportFixture(unittest.TestCase):
         self.assertEqual(self.row("AB12345"), {
             "plate": "AB12345", "make": "VW", "model": "GOLF", "variant": "1.5 TSI", "kind": "Personbil",
             "colour": "Blå", "fuel": "Benzin", "first_registered": "2019-03-14", "status": "Registreret",
-            "last_inspection": "2025-03-02",
+            "last_inspection": "2025-03-02", **dict.fromkeys(importer.STATS),
         })
 
     def test_danish_letters_and_primary_fuel(self):
@@ -348,7 +438,7 @@ class Cli(unittest.TestCase):
         rows = [json.loads(line) for line in out.splitlines()]
         # only the losing duplicates' own (public) values may carry a marker; owner, VIN etc. never
         self.assertEqual(set(re.findall(r"MARKER\w*", out)), {"MARKER_STALE_MODEL", "MARKER_UNFINISHED"})
-        self.assertEqual({tuple(r) for r in rows}, {(*importer.FIELDS, "status_date")})
+        self.assertEqual({tuple(r) for r in rows}, {(*importer.FIELDS, *importer.STATS, "status_date")})
         plates = [r["plate"] for r in rows]
         self.assertEqual(sorted(set(plates)), ["AB12345", "AB98765", "CD11111", "EF22222", "GH33333", "GH44444",
                                                "IJ55555", "IJ66666", "ÆØÅ0001"])

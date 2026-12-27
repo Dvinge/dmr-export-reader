@@ -37,6 +37,15 @@ Paths are below `<Statistik>`; `G/` = `KoeretoejOplysningGrundStruktur/`,
 | `fuel` | `G/KoeretoejMotorStruktur/KoeretoejDrivmiddelSamlingStruktur/KoeretoejDrivmiddelSamling/DrivmiddelStruktur/DrivkraftTypeStruktur/DrivkraftTypeNavn` | `Benzin` | the one whose sibling `KoeretoejMotorDrivmiddelPrimaer` is `true`, else the first |
 | (plug-in) | `G/KoeretoejMotorStruktur/KoeretoejDrivmiddelSamlingStruktur/KoeretoejDrivmiddelSamling/DrivmiddelStruktur/KoeretoejElforbrugStruktur/KoeretoejMotorElektriskForbrug` | `156` (Wh/km) | a value > 0 in any fuel block marks a plug-in hybrid; the number is not kept |
 | `last_inspection` | `SynResultatStruktur/SynResultatSynsDato` | `2010-09-10+02:00` | `YYYY-MM-DD` |
+| `top_speed_kmh` | `G/KoeretoejOplysningMaksimumHastighed` | `216` | kept from 1 to 500 |
+| `power_kw` | `G/KoeretoejMotorStruktur/KoeretoejMotorStoersteEffekt` | `96.00` | 0.1 to 2,000 |
+| `engine_cc` | `G/KoeretoejMotorStruktur/KoeretoejMotorSlagVolumen` | `1498` | cm³, 20 to 50,000 |
+| `cylinders` | `G/KoeretoejMotorStruktur/KoeretoejMotorCylinderAntal` | `4` | 1 to 16 |
+| `kerb_weight_kg` | `G/KoeretoejOplysningKoereklarVaegtMinimum` | `1340` | "køreklar vægt", 20 to 100,000 |
+| `own_weight_kg` | `G/KoeretoejOplysningEgenVaegt` | `1265` | "egenvægt", 20 to 100,000; another measure than the kerb weight |
+| `km_per_litre` | `G/KoeretoejMotorStruktur/KoeretoejDrivmiddelSamlingStruktur/KoeretoejDrivmiddelSamling/DrivmiddelStruktur/KoeretoejBraendstofStruktur/KoeretoejMotorKmPerLiter` | `18.90` | 1 to 250; of the entry `fuel` comes from, else of another entry with the same fuel |
+| `doors` | `G/KoeretoejOplysningAntalDoere` | `5` | 1 to 10 |
+| `braked_towing_kg` | `G/KoeretoejOplysningTilkoblingsvaegtMedBremser` | `1500` | 1 to 100,000 |
 
 Dates in the export carry a time-zone suffix (`+02:00`) or a time; the reader keeps the first ten characters.
 
@@ -50,6 +59,12 @@ mostly trailers) become `null`. Everything else is kept verbatim, including `col
 A motorised `Benzin` or `Diesel` vehicle with a positive `KoeretoejMotorElektriskForbrug` is a plug-in hybrid (DMR lists
 those with one combustion fuel, ~100,000 cars) and becomes `Benzin / El (plug-in)` or `Diesel / El (plug-in)`.
 Pure `El` and other fuels are never relabelled, and the six towed kinds above still get `null`.
+
+The nine technical numbers have at most one decimal. Empty, 0 and values outside the limits above are `null`: the
+register writes 0 for "unknown" and has typing errors, such as 54 doors or 49 cylinders. The limits cover every kind
+of vehicle, so a wrong number that would be right for a lorry stays. `km_per_litre` is `null` for `El`, where the
+register converts the consumption to an odd number (65.3 for a Tesla Model Y). The six towed kinds have no power,
+engine size, cylinders or consumption.
 
 ## Deliberately skipped
 
@@ -69,6 +84,6 @@ Elements we skip because they are, or can lead to, personal data:
 | `TilladelseSamling/…/FastTilkobling/KoeretoejOplysningStelNummer`, `…/VariabelKombination/…/RegistreringNummerNummer` | VIN and plate of *another* vehicle in a towing permit; the path-based allow-list never takes it for the record's own plate |
 | any owner, user, address, CPR/CVR or insurance element | **none exist anywhere in the 2026-11-29 export** (full survey); would be skipped all the same |
 
-Public technical facts not read yet (weights, axles, engine, emissions, equipment, body type,
+Public technical facts not read yet (total weights, axles, emissions, equipment, body type,
 `KoeretoejBlokeringAarsag…`, `TilladelseSamling`, the rest of `SynResultatStruktur`) are skipped too; adding one is an
 explicit change to `ALLOW` in `dmr_export_reader/__init__.py` and to this table.

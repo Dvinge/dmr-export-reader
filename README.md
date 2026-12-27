@@ -28,13 +28,17 @@ python3 -m dmr_export_reader ESStatistikListeModtag-20261220-194330.zip --sqlite
 | `first_registered` | 2019-03-14 |
 | `status` | Registreret |
 | `last_inspection` | 2025-03-02 |
+| `top_speed_kmh`, `power_kw`, `engine_cc`, `cylinders` | 216, 96, 1498, 4 |
+| `kerb_weight_kg`, `own_weight_kg` | 1340, `null` |
+| `km_per_litre`, `doors`, `braked_towing_kg` | 18.9, 5, 1500 |
 
 The example is invented. JSON lines also carry `status_date`, the raw date behind the choice between duplicates.
 
 Register values stay as the register writes them, in Danish (`Personbil`, `Registreret`, `Blå`). The
 register's placeholders for "unknown" (`-`, `---`, `.`) become `null`. Trailers lose a bogus fuel that records from
 before 2012 carry, and plug-in hybrids are labelled `Benzin / El (plug-in)`. Plates are normalised to upper case
-without spaces or dashes, 1–7 of `A–Z Æ Ø Å 0–9`. Details in [SCHEMA.md](SCHEMA.md).
+without spaces or dashes, 1–7 of `A–Z Æ Ø Å 0–9`. The technical numbers are `null` when the register has none,
+writes 0 or holds an impossible value; many older vehicles lack most of them. Details in [SCHEMA.md](SCHEMA.md).
 
 ## From records to plates
 
@@ -57,7 +61,7 @@ print(f"{plates:,} current plates")
 `read()` yields every record whose plate is valid and has not expired by the export date. A plate can appear more
 than once (a vehicle listed twice, a plate that moved). `write_sqlite()` keeps one row per plate: a registered
 vehicle beats any other status, then the newest status date wins. The SQLite file has two tables,
-`vehicles` (the ten fields, `plate` as primary key) and `meta` (`export_date`, `vehicles`). On an error the CLI
+`vehicles` (the fields above, `plate` as primary key) and `meta` (`export_date`, `vehicles`). On an error the CLI
 exits non-zero; JSON lines written so far are then incomplete, and `--sqlite` leaves the output file untouched. A full export takes
 about 30 minutes on one core.
 
