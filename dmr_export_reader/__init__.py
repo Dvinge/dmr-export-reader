@@ -196,7 +196,7 @@ def parse(stream):
                     rec["fuel"] = rec["fuels"][-1]
                     rec["primary"] = len(rec["fuels"]) - 1
             elif field == "km_per_litre":
-                # one per fuel entry; the entry's name comes before it
+                # one per fuel entry; the entry's name comes before it, as for fuel_primary
                 if value and rec.get("fuels"):
                     rec.setdefault("consumption", {}).setdefault(len(rec["fuels"]) - 1, value)
             elif field == "electric_consumption":
@@ -229,8 +229,9 @@ def read(source, export_date=None):
 
     source: path or binary file object of the export zip. export_date: "YYYY-MM-DD", taken from the file name if
     omitted. A record is a dict of FIELDS (text), STATS (numbers) and "status_date" (raw, used to pick between
-    duplicates). A plate can appear more than once (a vehicle listed twice, or the plate moved); write_sqlite keeps the best one. Raises
-    ValueError at the end if more than MAX_CAPPED of the records hit a bound, so a writer can refuse the result."""
+    duplicates). A plate can appear more than once (a vehicle listed twice, or the plate moved); write_sqlite keeps
+    the best one. Raises ValueError at the end if more than MAX_CAPPED of the records hit a bound, so a writer can
+    refuse the result."""
     if export_date is None and isinstance(source, (str, os.PathLike)):
         export_date = export_date_from_name(os.fspath(source))
     if not export_date or not DATE.fullmatch(export_date):
@@ -255,10 +256,10 @@ def read(source, export_date=None):
                     continue  # the plate has left this vehicle
                 fuels = r.get("fuels", ())
                 fuel = r.get("fuel") or next((f for f in fuels if f), None)
-                # the consumption on the primary fuel, else another entry of the same fuel (NEDC-2 + WLTP)
-                by_entry = r.get("consumption", {})
-                r["km_per_litre"] = by_entry.get(r.get("primary")) or next(
-                    (n for i, n in by_entry.items() if fuels[i] == fuel), None)
+                # the first usable consumption of this fuel, the primary entry's before the others' (NEDC-2 + WLTP)
+                by_entry = sorted(r.get("consumption", {}).items(), key=lambda entry: entry[0] != r.get("primary"))
+                r["km_per_litre"] = next((n for i, n in by_entry if fuels[i] == fuel
+                                          and clean_number(n, *STATS["km_per_litre"]) is not None), None)
                 fuel = clean_fuel(fuel, r.get("kind"), bool(r.get("electric_consumption")))
                 yield {"plate": plate, "make": clean_text(r.get("make")), "model": clean_text(r.get("model")),
                        "variant": clean_text(r.get("variant")), "kind": r.get("kind"), "colour": r.get("colour"),

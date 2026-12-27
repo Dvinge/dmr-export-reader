@@ -154,6 +154,15 @@ class Stats(unittest.TestCase):
         self.assertEqual(self.stats(speed="900", kw="99999", cc="999999", cylinders="49", kerb="999999", own="5",
                                     doors="54", towing="999999", fuels=(("Benzin", "true", "999"),)), self.NONE)
 
+    def test_limits(self):
+        self.assertEqual(importer.STATS, {
+            "top_speed_kmh": (1, 500), "power_kw": (0.1, 2000), "engine_cc": (20, 50_000), "cylinders": (1, 16),
+            "kerb_weight_kg": (20, 100_000), "own_weight_kg": (20, 100_000), "km_per_litre": (1, 250),
+            "doors": (1, 10), "braked_towing_kg": (1, 100_000)})
+        for name, (low, high) in importer.STATS.items():
+            got = [importer.clean_number(str(n), low, high) for n in (low - 0.1, low, high, high + 0.1)]
+            self.assertEqual(got, [None, low, high, None], name)
+
     def test_a_trailer_has_no_engine(self):
         self.assertEqual(self.stats(kind="Påhængsvogn", kw="50", cc="1500", cylinders="4", own="300",
                                     fuels=(("Benzin", "true", "12"),)), self.NONE | {"own_weight_kg": 300})
@@ -163,6 +172,10 @@ class Stats(unittest.TestCase):
                             ((("Benzin", "true", "15"), ("N-Gas", "false", "9")), 15),
                             ((("Benzin", "true", None), ("N-Gas", "false", "9")), None),
                             ((("Benzin", "true", None), ("Benzin", "false", "14")), 14),
+                            ((("Benzin", "false", "14"), ("Benzin", "true", "15")), 15),
+                            ((("Benzin", "true", "0.00"), ("Benzin", "false", "14")), 14),
+                            ((("Benzin", "true", "999"), ("Benzin", "false", "14")), 14),
+                            ((("Benzin", None, "0"), ("Benzin", None, "14")), 14),
                             ((("Diesel", None, "20"), ("El", None, "60")), 20)):
             self.assertEqual(self.stats(fuels=fuels)["km_per_litre"], want, fuels)
 
