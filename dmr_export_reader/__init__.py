@@ -103,13 +103,14 @@ def clean_number(value, low, high):
 
 
 def clean_stats(record, kind, fuel):
-    """STATS from the raw values. Nothing about an engine for a vehicle without one, and no km/l for an electric
-    car: the register converts its consumption to an odd number (65.3 for a Tesla Model Y)."""
+    """STATS from the raw values. Nothing about an engine for a vehicle without one. An electric car has no engine size
+    or cylinders (the register has 1 cylinder for some), and no km/l: the register converts its consumption to an odd
+    number (65.3 for a Tesla Model Y)."""
     stats = {name: clean_number(record.get(name), *limits) for name, limits in STATS.items()}
     if kind in NON_MOTORISED_KINDS:
         stats.update(dict.fromkeys(ENGINE_STATS))
     if fuel == "El":
-        stats["km_per_litre"] = None
+        stats.update(dict.fromkeys(ENGINE_STATS - {"power_kw"}))
     return stats
 
 

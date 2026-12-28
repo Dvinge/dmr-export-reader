@@ -141,6 +141,12 @@ class Stats(unittest.TestCase):
         self.assertEqual(got, self.NONE | {"top_speed_kmh": 217, "power_kw": 220.5, "kerb_weight_kg": 1997, "doors": 5,
                                            "braked_towing_kg": 1600})
 
+    def test_electric_car_has_no_engine_size_or_cylinders(self):
+        numbers = {"kw": "125", "cc": "647", "cylinders": "1"}
+        self.assertEqual(self.stats(fuels=(("El", "true", None),), **numbers), self.NONE | {"power_kw": 125})
+        plug_in = importer.clean_stats({"engine_cc": "647", "cylinders": "1"}, "Personbil", "Benzin / El (plug-in)")
+        self.assertEqual(plug_in, self.NONE | {"engine_cc": 647, "cylinders": 1})
+
     def test_old_car_with_only_own_weight(self):
         """Own weight and kerb weight are two measures: one never fills in for the other."""
         self.assertEqual(self.stats(own="730"), self.NONE | {"own_weight_kg": 730})

@@ -63,8 +63,9 @@ Pure `El` and other fuels are never relabelled, and the six towed kinds above st
 The nine technical numbers have at most one decimal. Empty, 0 and values outside the limits above are `null`: the
 register writes 0 for "unknown" and has typing errors, such as 54 doors or 49 cylinders. The limits cover every kind
 of vehicle, so a wrong number that would be right for a lorry stays. `km_per_litre` is `null` for `El`, where the
-register converts the consumption to an odd number (65.3 for a Tesla Model Y). The six towed kinds have no power,
-engine size, cylinders or consumption.
+register converts the consumption to an odd number (65.3 for a Tesla Model Y). `engine_cc` and `cylinders` are also
+`null` for `El`: about 2,000 electric vehicles have them in the register, mostly 1 cylinder. Plug-in hybrids keep
+theirs. The six towed kinds have no power, engine size, cylinders or consumption.
 
 ## Deliberately skipped
 
